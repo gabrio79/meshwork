@@ -1,5 +1,12 @@
 /** English UI dictionary (source of truth for translation keys). */
+import { DISCOVER_EN } from './i18n-discover';
+import { EXTRA_EN } from './i18n-extra';
+import { PAGES_EN } from './i18n-pages';
+
 export const EN = {
+  ...DISCOVER_EN,
+  ...EXTRA_EN,
+  ...PAGES_EN,
   'nav.discover': 'Discover',
   'nav.inventory': 'Network Inventory',
   'nav.map': 'Map',

@@ -129,17 +129,18 @@ export function InventoryFilters({ list }: { list: InventoryList }) {
 
 /** The table of devices: a click on a row opens that device. Over every network, each row tells its network. */
 export function InventoryTable({ list, selectedId, select }: { list: InventoryList; selectedId?: string; select: (id: string) => void }) {
+  const { t } = useI18n();
   const { rows, sort, setSort, network, networkName } = list;
   return (
     <div className="table-scroll">
       <table className="data-table">
         <thead>
           <tr>
-            <SortHeader sort={sort} setSort={setSort} column="name" label="Device" />
-            <SortHeader sort={sort} setSort={setSort} column="ip" label="IP address" />
-            <SortHeader sort={sort} setSort={setSort} column="vendor" label="MAC · vendor" />
-            <th>Open ports</th>
-            <SortHeader sort={sort} setSort={setSort} column="risk" label="Risk" />
+            <SortHeader sort={sort} setSort={setSort} column="name" label={t('inv.col.device')} />
+            <SortHeader sort={sort} setSort={setSort} column="ip" label={t('inv.col.ip')} />
+            <SortHeader sort={sort} setSort={setSort} column="vendor" label={t('inv.col.macVendor')} />
+            <th>{t('inv.col.openPorts')}</th>
+            <SortHeader sort={sort} setSort={setSort} column="risk" label={t('inv.col.risk')} />
           </tr>
         </thead>
         <tbody>
@@ -163,8 +164,8 @@ export function InventoryTable({ list, selectedId, select }: { list: InventoryLi
         </tbody>
       </table>
       {rows.length === 0 && (
-        <EmptyState icon={Search} title="No matching devices">
-          Try a different search or filter.
+        <EmptyState icon={Search} title={t('inv.noMatch')}>
+          {t('inv.noMatchDesc')}
         </EmptyState>
       )}
     </div>

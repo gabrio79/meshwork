@@ -1,7 +1,13 @@
 /** Italian UI dictionary. */
 import type { EN } from './i18n-en';
+import { DISCOVER_IT } from './i18n-discover';
+import { EXTRA_IT } from './i18n-extra';
+import { PAGES_IT } from './i18n-pages';
 
 export const IT: Record<keyof typeof EN, string> = {
+  ...DISCOVER_IT,
+  ...EXTRA_IT,
+  ...PAGES_IT,
   'nav.discover': 'Scopri',
   'nav.inventory': 'Inventario rete',
   'nav.map': 'Mappa',
