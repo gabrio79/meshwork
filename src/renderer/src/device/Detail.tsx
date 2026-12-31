@@ -1,4 +1,5 @@
-import { Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { Pencil, Trash2, X } from 'lucide-react';
 import type { DeviceDetailsInput } from '@shared/device-details';
 import type { Asset, DeviceType } from '@shared/types';
 import type { ConnectionRow } from '../map-model';
@@ -11,6 +12,7 @@ import { FactRows, Names, OpenPorts, Risks, WhyType } from './DetailFacts';
 import { DeviceSectionTitle } from './DeviceSectionTitle';
 import type { GearFacts } from './GearRows';
 import { PingPanel } from './PingPanel';
+import { EditAssetForm } from './EditAssetForm';
 import { usePing } from './use-ping';
 
 const RISK_LABEL = { high: () => t('detail.riskHigh'), medium: () => t('detail.riskMedium'), low: () => t('detail.riskLow') } as const;
@@ -99,6 +101,7 @@ export function Detail({ asset, gear, connection, onClose, className }: DetailPr
   const networkName = useStore((s) => s.networks.find((n) => n.id === asset.networkId)?.name);
   const { pinging, pingResult, pingOpen, ping, closePing } = usePing();
   const ssh = useSshForm(asset.id);
+  const [editing, setEditing] = useState(false);
 
   const run = async (fn: () => Promise<unknown>) => {
     try {
@@ -122,6 +125,15 @@ export function Detail({ asset, gear, connection, onClose, className }: DetailPr
 
       <div className="insp-body">
         <DeviceSectionTitle details={() => assetDetails(asset, type, gear, connection)} />
+        {editing ? (
+          <EditAssetForm key={asset.id} asset={asset} onDone={() => setEditing(false)} />
+        ) : (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
+            <button className="btn sm" onClick={() => setEditing(true)}>
+              <Pencil className="icon" /> {tr('detail.edit')}
+            </button>
+          </div>
+        )}
         <FactRows asset={asset} gear={gear} type={type} networkName={networkName} />
 
         {connection && <ConnectionSection row={connection} />}

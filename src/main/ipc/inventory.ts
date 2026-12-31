@@ -2,7 +2,9 @@
 import { dialog, ipcMain, type BrowserWindow } from 'electron';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { CHANNEL } from '@shared/ipc/channels';
+import { DEVICE_TYPES, type DeviceType } from '@shared/types';
 import { parseDevicesFile } from '@shared/import-devices';
+import type { AssetPatch } from '@shared/ipc/bridge';
 import { describeTargets, localTargets } from '../../node/targets';
 import { assetsToCsv, sortByIp, type Inventory } from '../inventory';
 import { requestLocalNetworkAccess } from '../local-network';
@@ -75,4 +77,11 @@ export function registerInventory(getWindow: () => BrowserWindow | undefined, in
     return filePath;
   });
   ipcMain.handle(CHANNEL.inventory.importFile, (_e, networkId: unknown) => importFromDialog(getWindow, inventory, networkId));
+  ipcMain.handle(CHANNEL.inventory.updateAsset, (_e, id: unknown, rawPatch: unknown) => {
+    const p = rawPatch && typeof rawPatch === 'object' ? (rawPatch as Record<string, unknown>) : {};
+    const type = typeof p.type === 'string' && (DEVICE_TYPES as readonly string[]).includes(p.type) ? (p.type as DeviceType) : undefined;
+    const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+    const patch: AssetPatch = { type, hostname: str(p.hostname, 120), location: str(p.location, 120), notes: str(p.notes, 1000) };
+    return inventory.updateAsset(String(id), patch);
+  });
 }

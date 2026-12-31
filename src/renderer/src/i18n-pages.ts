@@ -69,6 +69,9 @@ export const PAGES_EN = {
   'detail.riskHigh': 'High risk',
   'detail.riskMedium': 'Medium risk',
   'detail.riskLow': 'Low risk',
+  'detail.edit': 'Edit device',
+  'detail.saved': 'Device updated.',
+  'detail.manual': 'manual',
 } as const;
 
 export const PAGES_IT: Record<keyof typeof PAGES_EN, string> = {
@@ -141,4 +144,7 @@ export const PAGES_IT: Record<keyof typeof PAGES_EN, string> = {
   'detail.riskHigh': 'Rischio alto',
   'detail.riskMedium': 'Rischio medio',
   'detail.riskLow': 'Rischio basso',
+  'detail.edit': 'Modifica dispositivo',
+  'detail.saved': 'Dispositivo aggiornato.',
+  'detail.manual': 'manuale',
 };

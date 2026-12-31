@@ -55,6 +55,7 @@ export const CHANNEL = {
     removeRun: 'inventory:removeRun',
     renameNetwork: 'inventory:renameNetwork',
     runs: 'inventory:runs',
+    updateAsset: 'inventory:updateAsset',
   },
   map: {
     saveCsv: 'map:saveCsv',

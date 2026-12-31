@@ -5,9 +5,10 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
-import type { Asset, DiscoveredHost, GearDevice, GearSnapshot, Network, NetworkIdentity, ScanSummary } from '@shared/types';
+import type { Asset, DeviceType, DiscoveredHost, GearDevice, GearSnapshot, Network, NetworkIdentity, ScanSummary } from '@shared/types';
 import { toCsv } from '@shared/csv';
 import type { ImportDeviceEntry } from '@shared/import-devices';
+import type { AssetPatch } from '@shared/ipc/bridge';
 import { classifyHost } from '@shared/fingerprint';
 import { uniqueGear } from '@shared/gear';
 import { evaluateRisks } from '@shared/risks';
@@ -217,9 +218,7 @@ export class Inventory {
   /** The host with what its row already knew and this scan did not see: the MAC, manual notes/location, and the identify evidence. */
   private withWhatWasKnown(host: DiscoveredHost, row: AssetRow, networkId: string): DiscoveredHost {
     const prev = JSON.parse(row.data) as DiscoveredHost;
-    // Preserve imported location/notes across rescans so manual metadata is never wiped.
-    if (!host.location && prev.location) host = { ...host, location: prev.location };
-    if (!host.notes && prev.notes) host = { ...host, notes: prev.notes };
+    host = keepManualFields(host, prev);
     // A scan that cannot see MAC addresses (a remote range, or no local network permission) keeps
     // the MAC already known for the device, and where it came from, until a scan sees one.
     if (!host.mac && row.mac) {
@@ -240,6 +239,28 @@ export class Inventory {
   /** Non-destructively merges imported CSV/JSON device entries inside a single SQLite transaction. */
   importDevices(entries: ImportDeviceEntry[], targetNetworkId?: string): { updated: number; created: number; skipped: number } {
     return importDevicesInto(this.db, this.networks(), entries, targetNetworkId);
+  }
+
+  /** Saves manual edits (type, hostname, location, notes) on one asset and marks it preserved across rescans. */
+  updateAsset(id: string, patch: AssetPatch): Asset {
+    const row = this.row('select * from assets where id = ?', id);
+    if (!row) throw new Error('Device not found.');
+    const prev = JSON.parse(row.data) as DiscoveredHost;
+    const type: DeviceType = patch.type ?? prev.type;
+    const hostname = patch.hostname !== undefined ? patch.hostname || undefined : prev.hostname;
+    const location = patch.location !== undefined ? patch.location || undefined : prev.location;
+    const notes = patch.notes !== undefined ? patch.notes || undefined : prev.notes;
+    const next: DiscoveredHost = {
+      ...prev,
+      type,
+      typeConfidence: patch.type ? 1 : prev.typeConfidence,
+      hostname,
+      location,
+      notes,
+      manualOverride: true,
+    };
+    this.db.prepare('update assets set data = ? where id = ?').run(JSON.stringify(next), id);
+    return this.shown([toAsset(this.row(`${ASSET_SELECT} where a.id = ?`, id) as AssetRow)])[0] as Asset;
   }
 
   /** Every device, the latest seen first, each with what the reading of its network tells of it. */
@@ -395,6 +416,15 @@ export class Inventory {
 }
 
 /** Numeric value of a dotted IPv4 address, so 10.0.0.9 sorts before 10.0.0.10. */
+
+/** Preserves imported or manually overridden metadata across rescans. */
+function keepManualFields(host: DiscoveredHost, prev: DiscoveredHost): DiscoveredHost {
+  const location = host.location ?? prev.location;
+  const notes = host.notes ?? prev.notes;
+  const base: DiscoveredHost = { ...host, ...(location ? { location } : {}), ...(notes ? { notes } : {}) };
+  if (!prev.manualOverride) return base;
+  return { ...base, manualOverride: true, type: prev.type, typeConfidence: 1, ...(prev.hostname ? { hostname: prev.hostname } : {}) };
+}
 
 /** Orders assets by IPv4 address, lowest first. */
 export function sortByIp(assets: Asset[]): Asset[] {

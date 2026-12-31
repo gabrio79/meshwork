@@ -60,6 +60,8 @@ export interface DiscoveredHost {
   location?: string;
   /** Optional free-text notes imported from an external inventory. */
   notes?: string;
+  /** True when type/hostname were explicitly set by the user and should survive rescans. */
+  manualOverride?: boolean;
   /** IPv6 addresses seen for the same MAC address, global first. */
   ipv6?: Ipv6Address[];
   names: { source: NameSource; name: string }[];
