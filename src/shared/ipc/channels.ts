@@ -47,6 +47,7 @@ export const CHANNEL = {
   inventory: {
     clear: 'inventory:clear',
     exportCsv: 'inventory:exportCsv',
+    importFile: 'inventory:importFile',
     list: 'inventory:list',
     networks: 'inventory:networks',
     remove: 'inventory:remove',

@@ -61,6 +61,18 @@ function SeenRows({ asset }: { asset: Asset }) {
       </dd>
       <dt>Hostname</dt>
       <dd>{asset.hostname ? <Copyable value={asset.hostname} label="hostname" mono /> : <span className="muted">Not found</span>}</dd>
+      {asset.location && (
+        <>
+          <dt>Location</dt>
+          <dd>{asset.location}</dd>
+        </>
+      )}
+      {asset.notes && (
+        <>
+          <dt>Notes</dt>
+          <dd>{asset.notes}</dd>
+        </>
+      )}
       <dt>Answered by</dt>
       <dd>
         {asset.aliveVia.map((v) => ({ tcp: 'TCP', icmp: 'ping', arp: 'ARP' })[v]).join(', ') || '—'}

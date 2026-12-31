@@ -9,6 +9,7 @@ import type { SnmpSettings, SnmpCredential, GearSnapshot, PortTraffic } from '..
 import type { LocalTarget, TargetParseResult, PingResult } from '../types/targets';
 import type { VendorAutoCheck, VendorDbStatus, VendorDbUpdateResult } from '../types/vendors';
 import type { AppInfo, UpdateMode, UpdateStatus } from '../types/app';
+import type { ImportSummary } from '../import-devices';
 
 /** API exposed to the renderer through the preload bridge. */
 export interface BridgeApi {
@@ -53,6 +54,8 @@ export interface BridgeApi {
     /** Removes one scan from the recent scans list; devices and networks are kept. */
     removeRun(id: string): Promise<void>;
     exportCsv(ids?: string[]): Promise<string | null>;
+    /** Opens a CSV or JSON file and merges device metadata into the inventory. */
+    importFile(networkId?: string): Promise<ImportSummary | null>;
   };
   wifi: {
     scan(): Promise<WifiReport>;

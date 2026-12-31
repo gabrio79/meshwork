@@ -1,5 +1,5 @@
 /** The parts of the Network Inventory page: its heading, its filters and its table. */
-import { Download, Layers, Radar, Search, ShieldAlert, Sparkle, X } from 'lucide-react';
+import { Download, Layers, Radar, Search, ShieldAlert, Sparkle, Upload, X } from 'lucide-react';
 import type { DeviceType } from '@shared/types';
 import { useStore } from '../store';
 import { EmptyState, PortChips, V6Pill, relativeTime, typeLabel } from '../ui';
@@ -8,7 +8,7 @@ import { SortHeader } from './SortHeader';
 import type { InventoryList } from './use-inventory-list';
 
 /** Shown in place of the page while the inventory holds no device. */
-export function NoDevices() {
+export function NoDevices({ onImport }: { onImport: () => Promise<void> }) {
   const setView = useStore((s) => s.setView);
   return (
     <div className="page">
@@ -23,20 +23,25 @@ export function NoDevices() {
           icon={Radar}
           title="No devices yet"
           action={
-            <button className="btn primary" onClick={() => setView('discover')}>
-              <Radar className="icon" /> Go to Discover
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn primary" onClick={() => setView('discover')}>
+                <Radar className="icon" /> Go to Discover
+              </button>
+              <button className="btn" onClick={() => void onImport()}>
+                <Upload className="icon" /> Import CSV/JSON
+              </button>
+            </div>
           }
         >
-          Run a scan to fill your inventory. Devices are remembered between scans so you can see what is new.
+          Run a scan to fill your inventory, or import an existing CSV/JSON device list. Devices are remembered between scans so you can see what is new.
         </EmptyState>
       </div>
     </div>
   );
 }
 
-/** The heading: the network listed, how many devices it has and when it was last scanned, with the export of the list. */
-export function InventoryHeader({ list, exportCsv }: { list: InventoryList; exportCsv: () => Promise<void> }) {
+/** The heading: the network listed, how many devices it has and when it was last scanned, with import and export actions. */
+export function InventoryHeader({ list, exportCsv, importFile }: { list: InventoryList; exportCsv: () => Promise<void>; importFile: () => Promise<void> }) {
   const { network, networks, all, lastScan } = list;
   return (
     <div className="page-h">
@@ -54,7 +59,10 @@ export function InventoryHeader({ list, exportCsv }: { list: InventoryList; expo
           {lastScan ? ` · last scan ${relativeTime(lastScan)}` : ''}
         </p>
       </div>
-      <div className="right">
+      <div className="right" style={{ display: 'flex', gap: 8 }}>
+        <button className="btn" onClick={() => void importFile()}>
+          <Upload className="icon" /> Import CSV/JSON
+        </button>
         <button className="btn" onClick={() => void exportCsv()}>
           <Download className="icon" /> Export CSV
         </button>

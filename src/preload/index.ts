@@ -49,6 +49,7 @@ const api: BridgeApi = {
     removeNetwork: (id: string) => ipcRenderer.invoke(CHANNEL.inventory.removeNetwork, id),
     removeRun: (id: string) => ipcRenderer.invoke(CHANNEL.inventory.removeRun, id),
     exportCsv: (ids?: string[]) => ipcRenderer.invoke(CHANNEL.inventory.exportCsv, ids),
+    importFile: (networkId?: string) => ipcRenderer.invoke(CHANNEL.inventory.importFile, networkId),
   },
   wifi: {
     scan: () => ipcRenderer.invoke(CHANNEL.wifi.scan),

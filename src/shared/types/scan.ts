@@ -56,6 +56,10 @@ export interface DiscoveredHost {
   macSource?: 'snmp';
   vendor?: string;
   hostname?: string;
+  /** Optional physical location imported from an external inventory. */
+  location?: string;
+  /** Optional free-text notes imported from an external inventory. */
+  notes?: string;
   /** IPv6 addresses seen for the same MAC address, global first. */
   ipv6?: Ipv6Address[];
   names: { source: NameSource; name: string }[];

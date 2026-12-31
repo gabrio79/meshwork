@@ -10,9 +10,10 @@ import { useInventoryList } from './inventory/use-inventory-list';
 export function Inventory() {
   const selectedId = useStore((s) => s.selectedId);
   const select = useStore((s) => s.select);
+  const load = useStore((s) => s.load);
   const toast = useStore((s) => s.toast);
   const list = useInventoryList();
-  const { everything, all, rows } = list;
+  const { everything, all, rows, network } = list;
 
   // A device from another network stays selected in the store but is not shown here.
   const selected = selectedId ? all.find((a) => a.id === selectedId) : undefined;
@@ -26,12 +27,26 @@ export function Inventory() {
     }
   };
 
-  if (everything.length === 0) return <NoDevices />;
+  const importFile = async () => {
+    try {
+      const summary = await window.api.inventory.importFile(network?.id);
+      if (!summary) return;
+      await load();
+      const parts = [`${summary.updated} updated`, `${summary.created} created`];
+      if (summary.skipped) parts.push(`${summary.skipped} skipped`);
+      if (summary.errors) parts.push(`${summary.errors} invalid`);
+      toast('success', `Imported ${summary.format.toUpperCase()}: ${parts.join(', ')}`);
+    } catch (err) {
+      toast('error', cleanError(err));
+    }
+  };
+
+  if (everything.length === 0) return <NoDevices onImport={importFile} />;
 
   return (
     <div className="inv">
       <div className="inv-main">
-        <InventoryHeader list={list} exportCsv={exportCsv} />
+        <InventoryHeader list={list} exportCsv={exportCsv} importFile={importFile} />
         <NetworkStrip assets={everything} />
         <InventoryFilters list={list} />
         <InventoryTable list={list} selectedId={selectedId} select={select} />

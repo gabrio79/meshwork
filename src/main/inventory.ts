@@ -7,12 +7,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import type { Asset, DiscoveredHost, GearDevice, GearSnapshot, Network, NetworkIdentity, ScanSummary } from '@shared/types';
 import { toCsv } from '@shared/csv';
+import type { ImportDeviceEntry } from '@shared/import-devices';
 import { classifyHost } from '@shared/fingerprint';
 import { uniqueGear } from '@shared/gear';
 import { evaluateRisks } from '@shared/risks';
 import { withWhatWasRead } from '@shared/told-by-reading';
 import { ipv4Number } from '@shared/net/ipv4';
 import { CredentialStore } from './credential-store';
+import { importDevicesInto } from './inventory-import';
 import { MIGRATIONS, type Migration } from './inventory-migrations';
 import { ASSET_SELECT, keyFor, splitRanges, toAsset, toNetwork, type AssetRow, type NetworkRow } from './inventory-rows';
 
@@ -212,25 +214,32 @@ export class Inventory {
     return this.row('select * from assets where network_id = ? and ip = ? order by last_seen desc limit 1', networkId, host.ip);
   }
 
-  /** The host with what its row already knew and this scan did not see: the MAC, and the identify evidence. */
+  /** The host with what its row already knew and this scan did not see: the MAC, manual notes/location, and the identify evidence. */
   private withWhatWasKnown(host: DiscoveredHost, row: AssetRow, networkId: string): DiscoveredHost {
+    const prev = JSON.parse(row.data) as DiscoveredHost;
+    // Preserve imported location/notes across rescans so manual metadata is never wiped.
+    if (!host.location && prev.location) host = { ...host, location: prev.location };
+    if (!host.notes && prev.notes) host = { ...host, notes: prev.notes };
     // A scan that cannot see MAC addresses (a remote range, or no local network permission) keeps
     // the MAC already known for the device, and where it came from, until a scan sees one.
     if (!host.mac && row.mac) {
-      const prev = JSON.parse(row.data) as DiscoveredHost;
       host = { ...host, mac: row.mac, macSource: prev.macSource, vendor: host.vendor ?? prev.vendor };
     }
     // Identify evidence is collected only by some scans (not without a port scan, and devices do
     // not always answer): a scan without it keeps the evidence already known, and the type it gives.
     // Only for the same device: an address alone may have been handed to another device.
     if (host.observed || !host.mac || row.mac !== host.mac) return host;
-    const prev = JSON.parse(row.data) as DiscoveredHost;
     if (!prev.observed) return host;
     const gateway = this.networkRow('select * from networks where id = ?', networkId)?.gateway_ip;
     host = { ...host, observed: prev.observed };
     Object.assign(host, classifyHost(host, gateway ? [gateway] : []));
     host.risks = evaluateRisks(host);
     return host;
+  }
+
+  /** Non-destructively merges imported CSV/JSON device entries inside a single SQLite transaction. */
+  importDevices(entries: ImportDeviceEntry[], targetNetworkId?: string): { updated: number; created: number; skipped: number } {
+    return importDevicesInto(this.db, this.networks(), entries, targetNetworkId);
   }
 
   /** Every device, the latest seen first, each with what the reading of its network tells of it. */
