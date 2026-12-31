@@ -107,6 +107,7 @@ const HEADER_ALIASES: Record<string, keyof ImportDeviceEntry> = {
   sistema: 'os',
   location: 'location',
   posizione: 'location',
+  zona: 'location',
   place: 'location',
   room: 'location',
   locale: 'location',
@@ -177,10 +178,20 @@ function applyField(out: ImportDeviceEntry, field: keyof ImportDeviceEntry, valu
 /** Maps a plain key/value object (from JSON or a CSV row) to an ImportDeviceEntry. */
 function mapRecord(record: Record<string, unknown>): ImportDeviceEntry | undefined {
   const out: ImportDeviceEntry = {};
+  let extraLabel: string | undefined;
   for (const [rawKey, value] of Object.entries(record)) {
     const field = normalizeHeader(rawKey);
     if (!field || value === null || value === undefined) continue;
+    const rawKeyNorm = rawKey.replace(/^\ufeff/, '').trim().toLowerCase();
+    // Keep an explicit hostname/nome when a separate descriptive column (e.g. "dispositivo") is also present.
+    if ((rawKeyNorm === 'dispositivo' || rawKeyNorm === 'device') && out.hostname) {
+      extraLabel = normalizeText(String(value), 300);
+      continue;
+    }
     applyField(out, field, value);
+  }
+  if (extraLabel) {
+    out.notes = out.notes ? `${extraLabel} — ${out.notes}` : extraLabel;
   }
   return out.ip || out.mac ? out : undefined;
 }
