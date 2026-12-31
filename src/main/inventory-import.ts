@@ -56,6 +56,7 @@ function mergeHost(prev: DiscoveredHost, entry: ImportDeviceEntry): DiscoveredHo
     ...(entry.os ? { os: entry.os, osConfidence: Math.max(prev.osConfidence ?? 0, 1) } : {}),
     ...(entry.location ? { location: entry.location } : {}),
     ...(entry.notes ? { notes: entry.notes } : {}),
+    ...(entry.type ? { manualOverride: true } : {}),
     ...(mac && !prev.mac ? { mac } : {}),
   };
 }
@@ -74,6 +75,7 @@ function buildImportedHost(entry: ImportDeviceEntry): DiscoveredHost {
     ports: [],
     type: entry.type ?? 'unknown',
     typeConfidence: entry.type ? 1 : 0,
+    ...(entry.type ? { manualOverride: true } : {}),
     os: entry.os,
     osConfidence: entry.os ? 1 : undefined,
     evidence: ['imported from file'],
