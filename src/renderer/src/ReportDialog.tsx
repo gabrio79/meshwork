@@ -379,6 +379,9 @@ export function ReportDialog({
     try {
       localStorage.setItem(summaryKey(network.id), summary);
       const map = sections.includes('map') ? await captureMap(opts.mapView) : undefined;
+      if (sections.includes('map') && (!map?.dataUrl || !map.dataUrl.startsWith('data:image/png;base64,'))) {
+        toast('error', 'Could not render the network map image for the PDF. Try "Network gear" view.');
+      }
       const devices = reportDevices(members);
       const data: ReportData = {
         title: title.trim() || network.name,
