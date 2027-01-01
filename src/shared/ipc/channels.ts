@@ -57,6 +57,12 @@ export const CHANNEL = {
     runs: 'inventory:runs',
     updateAsset: 'inventory:updateAsset',
   },
+  manualLinks: {
+    add: 'manualLinks:add',
+    clear: 'manualLinks:clear',
+    list: 'manualLinks:list',
+    remove: 'manualLinks:remove',
+  },
   map: {
     saveCsv: 'map:saveCsv',
     saveImage: 'map:saveImage',

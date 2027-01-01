@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { BridgeApi, AssetPatch } from '@shared/ipc/bridge';
+import type { ManualLinkInput } from '@shared/types/manual-links';
 import type { ScanEvent, ScanSettings, UpdateStatus } from '@shared/types';
 import type { TraceEvent } from '@shared/diagnose';
 import type { SwitchPortEvent } from '@shared/switch-port';
@@ -60,6 +61,12 @@ const api: BridgeApi = {
   report: {
     pdf: (html: string, suggestedName: string, mode: 'save' | 'preview') => ipcRenderer.invoke(CHANNEL.report.pdf, html, suggestedName, mode),
     show: (path: string) => ipcRenderer.invoke(CHANNEL.report.show, path),
+  },
+  manualLinks: {
+    list: (networkId: string) => ipcRenderer.invoke(CHANNEL.manualLinks.list, networkId),
+    add: (input: ManualLinkInput) => ipcRenderer.invoke(CHANNEL.manualLinks.add, input),
+    remove: (id: string) => ipcRenderer.invoke(CHANNEL.manualLinks.remove, id),
+    clear: (networkId: string) => ipcRenderer.invoke(CHANNEL.manualLinks.clear, networkId),
   },
   map: {
     saveImage: (dataUrl: string, suggestedName: string) => ipcRenderer.invoke(CHANNEL.map.saveImage, dataUrl, suggestedName),

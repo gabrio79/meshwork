@@ -1,10 +1,12 @@
 /** The map of a network and what is read off it. */
 import { useCallback, useMemo } from 'react';
 import type { Asset, GearSnapshot, Network } from '@shared/types';
+import type { ManualLink } from '@shared/types/manual-links';
 import { findLoops } from '@shared/loops';
 import { scannedRanges, unscannedNetworks } from '@shared/unscanned';
 import { useStore } from '../store';
 import { buildTopology, connectionRows, layoutTree, type MapNode, type NodeFacts, type Topology } from '../map-model';
+import { applyManualLinks } from './apply-manual-links';
 import type { ViewPrefs } from './prefs';
 import { connectionsByAsset, loopsByNode, nodeFacts, searchIndexOf, topologyIndex } from './view-model';
 
@@ -18,6 +20,8 @@ export interface MapSource {
   gear: GearSnapshot | null;
   /** This computer's addresses. */
   selfIps: string[];
+  /** User-defined manual link overrides layered over the automatic topology. */
+  manualLinks?: readonly ManualLink[];
 }
 
 /**
@@ -27,14 +31,25 @@ export interface MapSource {
  * a node, the search index, where every device is plugged in (for the connections export and for
  * each device's drawer) and the lookups into the full map.
  */
-export function useMapModel({ network, assets, prefs, gear, selfIps }: MapSource) {
+export function useMapModel({ network, assets, prefs, gear, selfIps, manualLinks = [] }: MapSource) {
   const members = useMemo(() => (network ? Object.values(assets).filter((a) => a.networkId === network.id) : []), [assets, network]);
+  const showManual = prefs.showManual !== false;
   const topo = useMemo(
-    () => (network ? buildTopology(network, members, { clients: prefs.clients, collapsed: new Set(prefs.collapsed), self: selfIps }, gear) : EMPTY),
-    [network, members, prefs.clients, prefs.collapsed, gear, selfIps],
+    () =>
+      network
+        ? applyManualLinks(
+            buildTopology(network, members, { clients: prefs.clients, collapsed: new Set(prefs.collapsed), self: selfIps }, gear),
+            manualLinks,
+            showManual,
+          )
+        : EMPTY,
+    [network, members, prefs.clients, prefs.collapsed, gear, selfIps, manualLinks, showManual],
   );
   const layout = useMemo(() => layoutTree(topo), [topo]);
-  const fullTopo = useMemo(() => (network ? buildTopology(network, members, { clients: true, collapsed: new Set() }, gear) : EMPTY), [network, members, gear]);
+  const fullTopo = useMemo(
+    () => (network ? applyManualLinks(buildTopology(network, members, { clients: true, collapsed: new Set() }, gear), manualLinks, showManual) : EMPTY),
+    [network, members, gear, manualLinks, showManual],
+  );
   const facts = useCallback((n: MapNode): NodeFacts => nodeFacts(n, assets), [assets]);
   const searchIndex = useMemo(() => searchIndexOf(fullTopo, facts), [fullTopo, facts]);
   const connections = useMemo(() => connectionRows(fullTopo, facts), [fullTopo, facts]);

@@ -10,6 +10,7 @@ import type { LocalTarget, TargetParseResult, PingResult } from '../types/target
 import type { VendorAutoCheck, VendorDbStatus, VendorDbUpdateResult } from '../types/vendors';
 import type { AppInfo, UpdateMode, UpdateStatus } from '../types/app';
 import type { DeviceType } from '../types/device';
+import type { ManualLink, ManualLinkInput } from '../types/manual-links';
 import type { ImportSummary } from '../import-devices';
 
 /** Manual edits a user can save on a single inventory device. */
@@ -82,6 +83,12 @@ export interface BridgeApi {
     pdf(html: string, suggestedName: string, mode: 'save' | 'preview'): Promise<string | null>;
     /** Shows a saved report in Finder or Explorer. */
     show(path: string): Promise<void>;
+  };
+  manualLinks: {
+    list(networkId: string): Promise<ManualLink[]>;
+    add(input: ManualLinkInput): Promise<ManualLink>;
+    remove(id: string): Promise<void>;
+    clear(networkId: string): Promise<void>;
   };
   map: {
     /** Asks where to save an exported map image (PNG or SVG data URL); resolves with the path, or null if cancelled. */

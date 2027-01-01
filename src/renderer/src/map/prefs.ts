@@ -10,15 +10,17 @@ export interface ViewPrefs {
   vendor: boolean;
   /** Animate links with live port traffic. */
   live: boolean;
+  /** Apply user-defined manual link overrides on top of automatic discovery. */
+  showManual: boolean;
   collapsed: string[];
 }
 
-export const DEFAULT_PREFS: ViewPrefs = { clients: true, ip: true, vendor: false, live: true, collapsed: [] };
+export const DEFAULT_PREFS: ViewPrefs = { clients: true, ip: true, vendor: false, live: true, showManual: true, collapsed: [] };
 
 export const SIDE_KEY = 'map-side';
 
 export const SECTIONS_KEY = 'map-sections';
-export const DEFAULT_SECTIONS: Record<string, boolean> = { network: true, snmp: true, view: true, arrange: true, legend: false };
+export const DEFAULT_SECTIONS: Record<string, boolean> = { network: true, snmp: true, manual: false, view: true, arrange: true, legend: false };
 
 export function readJson<T extends object>(key: string, fallback: T): T {
   try {

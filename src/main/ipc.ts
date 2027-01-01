@@ -10,6 +10,7 @@ import { registerApp, registerWifi } from './ipc/app';
 import { registerDiagnose } from './ipc/diagnose';
 import { registerFiles } from './ipc/files';
 import { registerInventory, registerScan } from './ipc/inventory';
+import { registerManualLinks } from './ipc/manual-links';
 import { registerSnmp } from './ipc/snmp';
 import { registerSwitchPort } from './ipc/switch-port';
 import { ScannerHost } from './scanner-host';
@@ -32,6 +33,7 @@ export function registerIpc(getWindow: () => BrowserWindow | undefined, inventor
   registerApp();
   registerScan(scanner);
   registerInventory(getWindow, inventory, scanner);
+  registerManualLinks(inventory.manualLinks);
   registerWifi();
   registerSnmp(inventory, snmp, credentials);
   registerFiles(getWindow);

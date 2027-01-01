@@ -43,10 +43,12 @@ function treeEdge(e: MapEdge, order: number, c: EdgeContext): Edge<LinkData> {
     source: e.source,
     target: e.target,
     type: 'link',
-    className: `map-edge${e.inferred ? ' inferred' : ''}${e.tunnel ? ' tunnel' : ''}${e.poe ? ' poe' : ''}${dim ? ' dim' : ''}`,
+    className: `map-edge${e.inferred ? ' inferred' : ''}${e.manual ? ' manual' : ''}${e.tunnel ? ' tunnel' : ''}${e.poe ? ' poe' : ''}${dim ? ' dim' : ''}`,
     selectable: false,
     data: {
       order,
+      manual: e.manual,
+      manualConflict: e.manualConflict,
       sourcePort: e.sourcePort,
       sourcePortsAll: e.sourcePortsAll,
       routes: e.routes,

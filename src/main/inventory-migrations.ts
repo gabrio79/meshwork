@@ -134,6 +134,19 @@ export const MIGRATIONS: Migration[] = [
   'alter table networks add column also_scanned text;',
   // v6: SNMP credentials kept in one place, chosen per network and remembered per device.
   moveToCredentials,
+  // v7: User-defined manual topology link overrides (add/hide), kept separate from SNMP readings.
+  `create table if not exists manual_links (
+     id           text primary key,
+     network_id   text not null references networks(id) on delete cascade,
+     source_id    text not null,
+     source_port  text,
+     target_id    text not null,
+     target_port  text,
+     mode         text not null check (mode in ('add', 'hide')),
+     note         text,
+     created_at   text not null
+   );
+   create index if not exists manual_links_network on manual_links(network_id);`,
 ];
 
 /**

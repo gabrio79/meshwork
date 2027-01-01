@@ -95,6 +95,10 @@ export interface MapEdge {
   target: string;
   /** True when the link is assumed from device roles rather than seen in switch data. */
   inferred: boolean;
+  /** True when the link was explicitly added by the user as a manual override. */
+  manual?: boolean;
+  /** True when a manual override conflicts with an automatic link between the same pair. */
+  manualConflict?: boolean;
   /** Port names at each end, when known. */
   sourcePort?: string;
   /** Every port behind a group's cable, when `sourcePort` shows only the first. */

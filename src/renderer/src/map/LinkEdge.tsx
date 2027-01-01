@@ -9,6 +9,7 @@ import { bundlePorts, middleLabel } from './format';
 import { cableLabelBoxes } from './label-boxes';
 import { RoutesTip, useTipAt } from './tips';
 import type { LinkData } from './types';
+import { t } from '../i18n';
 
 interface Point {
   x: number;
@@ -143,7 +144,19 @@ function CableLine({ id, path, data }: { id: string; path: string; data?: LinkDa
   const level = Math.min(1, Math.log10(1 + rate) / 9);
   return (
     <>
-      <BaseEdge id={id} path={path} style={colors?.length === 1 ? { stroke: colors[0], strokeWidth: 2 } : colors?.length ? { stroke: 'transparent' } : undefined} />
+      <BaseEdge
+        id={id}
+        path={path}
+        style={
+          data?.manual
+            ? { stroke: '#d97706', strokeWidth: 2, strokeDasharray: '6 4' }
+            : colors?.length === 1
+              ? { stroke: colors[0], strokeWidth: 2 }
+              : colors?.length
+                ? { stroke: 'transparent' }
+                : undefined
+        }
+      />
       {colors && colors.length > 1 &&
         colors.map((color, i, all) => (
           <path
@@ -236,8 +249,21 @@ function TargetPort(props: PortProps) {
   return props.data.redundant || props.data.peer ? <PeerPort {...props} /> : <UplinkPort {...props} />;
 }
 
-/** The label at the middle of a cable: PoE, traffic, or what makes the cable special. */
+/** The label at the middle of a cable: PoE, traffic, manual badge, or what makes the cable special. */
 function MiddleLabel({ data, transform, innerRef }: { data?: LinkData; transform: string; innerRef: React.Ref<HTMLDivElement> }) {
+  if (data?.manual) {
+    const label = data.manualConflict ? `${t('map.manualBadge')} · ≠ Auto` : t('map.manualBadge');
+    return (
+      <div
+        ref={innerRef}
+        className="map-link-label"
+        style={{ transform, color: '#b45309', borderColor: '#f59e0b', background: 'var(--bg-elev, #fffbeb)' }}
+        title={t('map.manualTooltip')}
+      >
+        {label}
+      </div>
+    );
+  }
   const middle = middleLabel(data);
   if (!middle.length) return null;
   const redundant = data?.redundant;

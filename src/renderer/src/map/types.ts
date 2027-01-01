@@ -86,6 +86,10 @@ export interface LinkData extends Record<string, unknown> {
   redundant?: { blocked: boolean; blockedEnd?: 'source' | 'target'; loop?: boolean };
   /** A link bundle: how many cables it is made of and their ports at each end, shown on hover. */
   bundle?: { cables: number; sourcePorts?: string[]; targetPorts?: string[] };
+  /** True when the link is a user-defined manual override. */
+  manual?: boolean;
+  /** True when an automatic link also exists between the same two devices. */
+  manualConflict?: boolean;
 }
 
 export interface GroupData extends Record<string, unknown> {

@@ -37,6 +37,8 @@ import { useDrawer } from './map/use-drawer';
 import { useFocus } from './map/use-focus';
 import { useMapExport } from './map/use-map-export';
 import { useFindings, useMapModel } from './map/use-map-model';
+import { useManualLinks } from './map/use-manual-links';
+import { ManualLinksSection } from './map/ManualLinksSection';
 import { useFlow } from './map/use-flow';
 import { ArrangeSection, NetworkSection, SideHeader, ViewSection } from './map/SidePanel';
 import { LoopAlerts, MismatchAlerts, UnscannedNotice } from './map/SideAlerts';
@@ -111,8 +113,9 @@ function MapCanvas() {
   const liveOn = prefs.live && snmp.configured && !!gear?.devices.length;
   useLiveTraffic(liveOn, currentId, gear, setTraffic);
   const selfIps = useSelfIps(currentId);
+  const { manualLinks, addManualLink, removeManualLink, clearManualLinks } = useManualLinks(currentId);
 
-  const { members, topo, layout, fullTopo, facts, searchIndex, connections, fullIndex, connectionByAsset } = useMapModel({ network, assets, prefs, gear, selfIps });
+  const { members, topo, layout, fullTopo, facts, searchIndex, connections, fullIndex, connectionByAsset } = useMapModel({ network, assets, prefs, gear, selfIps, manualLinks });
   // The devices of the network are the addresses a reading asks.
   const silent = useMemo(() => silentGear(gear, new Set(members.map((m) => m.ip))), [gear, members]);
   const { unscanned, scanning, scanNetwork, loops, loopAt } = useFindings({ network, assets, gear }, members, topo.nodes);
@@ -191,6 +194,8 @@ function MapCanvas() {
           <VlanSection sections={sections} toggleSection={toggleSection} topo={topo} vlanFilter={vlanFilter} setVlanFilter={setVlanFilter} gear={gear} connections={connections} vlanColor={vlanColor} />
 
           <ViewSection sections={sections} toggleSection={toggleSection} prefs={prefs} updatePrefs={updatePrefs} topo={topo} />
+
+          <ManualLinksSection sections={sections} toggleSection={toggleSection} networkId={network.id} topo={fullTopo} prefs={prefs} updatePrefs={updatePrefs} links={manualLinks} onAdd={addManualLink} onRemove={removeManualLink} onClear={clearManualLinks} />
 
           <ArrangeSection sections={sections} toggleSection={toggleSection} fitView={fitView} rearrange={rearrange} saved={saved} exportImage={exportImage} setExportOpen={setExportOpen} setReportOpen={setReportOpen} />
         </aside>
