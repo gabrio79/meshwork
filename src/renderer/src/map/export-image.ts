@@ -38,7 +38,7 @@ export async function renderMap(getNodes: () => Node[], format: 'png' | 'svg', c
   const width = Math.ceil(bounds.width + pad * 2);
   const height = Math.ceil(bounds.height + pad * 2);
   const options = {
-    backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || undefined,
+    backgroundColor: '#ffffff',
     width,
     height,
     pixelRatio: format === 'png' ? safePixelRatio(width, height) : 1,
